@@ -2,9 +2,14 @@ package com.example.projectapicall;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.client.RestClient;
 
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -12,18 +17,29 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class GreetingControllerTest {
 
     private MockMvc mockMvc;
+    private MockRestServiceServer upstreamServer;
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new GreetingController()).build();
+        RestClient.Builder restClientBuilder = RestClient.builder();
+        upstreamServer = MockRestServiceServer.bindTo(restClientBuilder).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(new GreetingController(restClientBuilder)).build();
     }
 
     @Test
-    void helloReturnsGreetingAsJson() throws Exception {
-        mockMvc.perform(get("/api/hello"))
-                .andExpect(status().isOk())
-                .andExpect(content().json("""
-                        {"message":"Hello, World!"}
-                        """));
+    void holidaysReturnsThePublicApiResponseAsJson() throws Exception {
+        upstreamServer.expect(requestTo(
+        "https://date.nager.at/api/v3/PublicHolidays/2026/US"))
+        .andRespond(withSuccess("""
+        [{"date":"2026-01-01","localName":"New Year's Day","name":"New Year's Day","countryCode":"US","fixed":false,"global":true,"counties":null,"launchYear":null,"types":["Public"]}]
+        """, MediaType.APPLICATION_JSON));
+
+        mockMvc.perform(get("/api/holidays/2026/US"))
+        .andExpect(status().isOk())
+        .andExpect(content().json("""
+        [{"date":"2026-01-01","localName":"New Year's Day","name":"New Year's Day","countryCode":"US","fixed":false,"global":true,"counties":null,"launchYear":null,"types":["Public"]}]
+        """));
+
+        upstreamServer.verify();
     }
 }

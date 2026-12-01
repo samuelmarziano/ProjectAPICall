@@ -1,6 +1,6 @@
 # Project API Call
 
-A minimal Spring Boot REST API starter project.
+A Spring Boot REST API that returns public holidays from Nager.Date. The upstream API requires no credentials.
 
 ## Requirements
 
@@ -15,10 +15,27 @@ From the project directory:
 mvn spring-boot:run
 ```
 
-The API will be available at `http://localhost:8080/api/hello` and returns:
+Request holidays by year and country code using `/api/holidays/{year}/{countryCode}`. For example:
+
+- `http://localhost:8080/api/holidays/2026/US`
+- `http://localhost:8080/api/holidays/2025/CA`
+
+The app calls `https://date.nager.at/api/v3/PublicHolidays/{year}/{countryCode}` and returns its response as a JSON array, for example:
 
 ```json
-{"message":"Hello, World!"}
+[
+  {
+    "date": "2026-01-01",
+    "localName": "New Year's Day",
+    "name": "New Year's Day",
+    "countryCode": "US",
+    "fixed": false,
+    "global": true,
+    "counties": null,
+    "launchYear": null,
+    "types": ["Public"]
+  }
+]
 ```
 
 ## Test
@@ -26,3 +43,5 @@ The API will be available at `http://localhost:8080/api/hello` and returns:
 ```powershell
 mvn test
 ```
+
+The tests mock the upstream response, so they do not require an internet connection.
