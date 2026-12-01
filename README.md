@@ -1,6 +1,6 @@
 # Project API Call
 
-A Spring Boot REST API that returns public holidays from Nager.Date. The upstream API requires no credentials.
+A Spring Boot REST API that returns public holidays from Nager.Date. The upstream API requires no credentials. This is a practice app to get me acclimated to Java and SpringBoot.
 
 ## Requirements
 
