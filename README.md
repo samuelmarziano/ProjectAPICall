@@ -38,6 +38,12 @@ The app calls `https://date.nager.at/api/v3/PublicHolidays/{year}/{countryCode}`
 ]
 ```
 
+## Error handling
+
+- If Nager.Date is unreachable, the endpoint responds with `503 Service Unavailable`.
+- If Nager.Date returns an HTTP error, or its response is empty or invalid, the endpoint responds with `502 Bad Gateway`.
+- Application logs include the requested year and country code, plus the upstream status or exception details when available. Upstream response bodies are not logged.
+
 ## Test
 
 ```powershell
